@@ -39,6 +39,37 @@ services:
     ports:
       - "8025:8025"
 
+  # E-Rechnungen (ab Folge 29), nur mit: docker compose --profile e-rechnung up -d
+  # KoSIT-Validator (Folge 30) mit der offiziellen XRechnung-Konfiguration: POST mit der XML-Rechnung an
+  # http://e-rechnung-validator:8080, Statuscode 200 = gültig, 406 = abgelehnt, Antwort ist der Prüfbericht.
+  e-rechnung-validator:
+    build: e-rechnung-validator
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    profiles: [e-rechnung]
+
+  # Der Umwandler (Mustang, Open Source) macht aus ZUGFeRD-PDF und XRechnung immer UBL-XML.
+  # In n8n: POST an http://e-rechnung-umwandler:8080/ubl, die Rechnung als Datei im Body.
+  e-rechnung-umwandler:
+    build: e-rechnung-umwandler
+    restart: unless-stopped
+    ports:
+      - "8091:8080"
+    profiles: [e-rechnung]
+
+  # Test-Postfach mit IMAP (Folge 29): nimmt jede Mail an, n8n liest sie unter greenmail:3143
+  # (SSL aus, Benutzer rechnungen@roesterei-morgenrot.example, Passwort test). Mails gehen per SMTP an localhost:3025.
+  greenmail:
+    image: greenmail/standalone:${GREENMAIL_VERSION:-2.1.15}
+    restart: unless-stopped
+    environment:
+      GREENMAIL_OPTS: "-Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.users=rechnungen:test@roesterei-morgenrot.example -Dgreenmail.users.login=email"
+    ports:
+      - "3025:3025"
+      - "3143:3143"
+    profiles: [e-rechnung]
+
 volumes:
   n8n_data:
   qdrant_data:

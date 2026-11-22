@@ -31,6 +31,13 @@ Beispieldateien und alle Befehle aus den Videos zum Kopieren. Jede Folge hat ein
 | 21 | [KI-Newsletter aus RSS-Feeds](folge-21-ki-newsletter/) | Einsteiger |
 | 22 | [Sub-Workflows als Bausteine](folge-22-sub-workflows/) | Einsteiger |
 | 23 | [n8n in Docker sicher updaten](folge-23-update-backup/) | Einsteiger |
+| 24 | [Lokale KI oder Cloud? Der Vergleich](folge-24-lokale-ki/) | Einsteiger |
+| 25 | [Claude baut deine n8n-Workflows](folge-25-claude-mcp/) | Fortgeschritten |
+| 26 | [n8n 3.0 vorab testen](folge-26-3-vorschau/) | Fortgeschritten |
+| 27 | [Nod: der KI-Agent von n8n](folge-27-nod/) | Fortgeschritten |
+| 28 | [E-Rechnungen lesen mit n8n](folge-28-e-rechnung-lesen/) | Einsteiger |
+| 29 | [E-Rechnungen automatisch empfangen](folge-29-e-rechnung-empfangen/) | Fortgeschritten |
+| 30 | [E-Rechnung schreiben und prüfen](folge-30-e-rechnung-schreiben/) | Fortgeschritten |
 
 ## n8n starten
 
@@ -45,6 +52,7 @@ n8n 2.44.7 aufgenommen, neuere mit n8n 2.45.5. Eine andere Version stellst du in
 wie ein Update sicher klappt, zeigt Folge 23.
 
 Das startet n8n, Qdrant (Vektordatenbank ab Folge 6) und Mailpit (Test-Postfach ab Folge 11, http://localhost:8025). Nur n8n: `docker compose up -d n8n`.
+Für die E-Rechnung-Folgen (ab 29) kommen der KoSIT-Validator, der E-Rechnung-Umwandler und ein Test-Postfach mit IMAP dazu: `docker compose --profile e-rechnung up -d`.
 
 Stoppen mit `docker compose down`. Deine Workflows und Dokumente bleiben in den Docker-Volumes erhalten.
 

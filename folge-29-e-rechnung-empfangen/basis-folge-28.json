@@ -1,0 +1,84 @@
+{
+  "name": "E-Rechnungen empfangen",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "explicitRoot": false,
+          "ignoreAttrs": true
+        }
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a56686b7-d50f-4b76-9600-77e75c710ad5",
+      "name": "XML"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c466e983-e273-42f7-be3e-51330fdd128e",
+              "name": "rechnungsnummer",
+              "value": "={{ $json['cbc:ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "41df9f01-4dce-43d7-b4ce-4343aff38964",
+              "name": "rechnungsdatum",
+              "value": "={{ $json['cbc:IssueDate'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8564323f-db6c-4d66-af35-d7a353e202e8",
+              "name": "faellig_am",
+              "value": "={{ $json['cbc:DueDate'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f7151276-a421-4eef-bb5b-b2682bf00963",
+              "name": "lieferant",
+              "value": "={{ $json['cac:AccountingSupplierParty']['cac:Party']['cac:PartyLegalEntity']['cbc:RegistrationName'] }}",
+              "type": "string"
+            },
+            {
+              "id": "34471331-4b62-4366-9a14-66fbe307e750",
+              "name": "betrag",
+              "value": "={{ $json['cac:LegalMonetaryTotal']['cbc:PayableAmount'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "81867cca-76ab-4921-9005-7712afd0c33f",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

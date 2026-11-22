@@ -1,0 +1,220 @@
+{
+  "name": "E-Mail-Filter",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "3d7fcdc6-a3ca-4c81-851d-f4530d0ef7c5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://mailpit:8025/api/v1/messages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        176
+      ],
+      "id": "fb7c8433-7dc9-4bea-92a0-5a7700f34a29",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "messages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        176
+      ],
+      "id": "110ed3ab-ea74-4e2c-8e4a-f45bd43d99ed",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "inputText": "=Betreff: {{ $json.Subject }} Text: {{ $json.Snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Kundenanfrage",
+              "description": "Ein Kunde oder eine Firma fragt nach Produkten, Angeboten, Kursen oder Bestellungen"
+            },
+            {
+              "category": "Rechnung",
+              "description": "Eine Rechnung oder Zahlungsaufforderung eines Lieferanten oder Dienstleisters"
+            },
+            {
+              "category": "Spam",
+              "description": "Werbung, Gewinnspiele oder Betrugsversuche, die nach Zugangsdaten fragen"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        176
+      ],
+      "id": "b9e8fbf6-14fe-430f-a5d3-994c5137cd9a",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "model": "ministral-3:3b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        744,
+        440
+      ],
+      "id": "3607be63-3912-4d55-bd06-eef44c9b2ce7",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://mailpit:8025/api/v1/tags",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"IDs\": [\"{{ $json.ID }}\"], \"Tags\": [\"Kundenanfrage\"]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        -16
+      ],
+      "id": "dd495ee5-56a1-4776-8f24-85f2c05c9fd6",
+      "name": "Tag Kundenanfrage"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://mailpit:8025/api/v1/tags",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"IDs\": [\"{{ $json.ID }}\"], \"Tags\": [\"Rechnung\"]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        176
+      ],
+      "id": "99937760-4d5b-4da6-88f1-56411daa2d8a",
+      "name": "Tag Rechnung"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://mailpit:8025/api/v1/tags",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"IDs\": [\"{{ $json.ID }}\"], \"Tags\": [\"Spam\"]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        368
+      ],
+      "id": "efcbb4a6-21c1-4b1a-a9c0-62df9eebcb8a",
+      "name": "Tag Spam"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Tag Kundenanfrage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Rechnung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Spam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "name": "Rückrufwünsche",
+  "nodes": [
+    {
+      "id": "5946067a-aa77-491b-8c38-c4d2a8cd89d4",
+      "name": "Rückruf-Formular",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "none",
+        "formTitle": "Rückruf anfordern",
+        "formDescription": "Lass uns deine Nummer da, wir rufen zurück.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldType": "text",
+              "fieldName": "name",
+              "placeholder": "z. B. Anna Sommer",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-Mail",
+              "fieldType": "email",
+              "fieldName": "email",
+              "placeholder": "z. B. anna@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefonnummer",
+              "fieldType": "text",
+              "fieldName": "telefon",
+              "placeholder": "z. B. 0151 2345678",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Anliegen",
+              "fieldType": "textarea",
+              "fieldName": "anliegen",
+              "placeholder": "Worum geht es?",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "rueckruf",
+          "buttonLabel": "Rückruf anfordern",
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Danke! Wir rufen dich zurück."
+            }
+          }
+        }
+      },
+      "webhookId": "19ca5e3b-0694-491a-b5cc-d1f63100293d"
+    },
+    {
+      "id": "81dd53b2-9bd2-4dea-a1da-f9e7aeb8b926",
+      "name": "Rückruf speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "TSwIbLp1pS8mzpnj",
+          "cachedResultName": "Rückrufe"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "telefon": "={{ $json.telefon }}",
+            "anliegen": "={{ $json.anliegen }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefon",
+              "displayName": "telefon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "anliegen",
+              "displayName": "anliegen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Rückruf-Formular": {
+      "main": [
+        [
+          {
+            "node": "Rückruf speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  }
+}

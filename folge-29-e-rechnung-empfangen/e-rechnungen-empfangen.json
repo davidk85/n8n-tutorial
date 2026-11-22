@@ -1,0 +1,332 @@
+{
+  "name": "E-Rechnungen empfangen",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "explicitRoot": false,
+          "ignoreAttrs": true
+        }
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a56686b7-d50f-4b76-9600-77e75c710ad5",
+      "name": "XML"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c466e983-e273-42f7-be3e-51330fdd128e",
+              "name": "rechnungsnummer",
+              "value": "={{ $json['cbc:ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "41df9f01-4dce-43d7-b4ce-4343aff38964",
+              "name": "rechnungsdatum",
+              "value": "={{ $json['cbc:IssueDate'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8564323f-db6c-4d66-af35-d7a353e202e8",
+              "name": "faellig_am",
+              "value": "={{ $json['cbc:DueDate'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f7151276-a421-4eef-bb5b-b2682bf00963",
+              "name": "lieferant",
+              "value": "={{ $json['cac:AccountingSupplierParty']['cac:Party']['cac:PartyLegalEntity']['cbc:RegistrationName'] }}",
+              "type": "string"
+            },
+            {
+              "id": "34471331-4b62-4366-9a14-66fbe307e750",
+              "name": "betrag",
+              "value": "={{ $json['cac:LegalMonetaryTotal']['cbc:PayableAmount'] }}",
+              "type": "number"
+            },
+            {
+              "id": "cdcea462-b1c9-4994-89e7-b7e198372d50",
+              "name": "netto",
+              "value": "={{ $json['cac:LegalMonetaryTotal']['cbc:TaxExclusiveAmount'] }}",
+              "type": "number"
+            },
+            {
+              "id": "288030ba-5ec3-4845-b094-a5790d59c338",
+              "name": "steuer",
+              "value": "={{ $json['cac:TaxTotal']['cbc:TaxAmount'] }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "81867cca-76ab-4921-9005-7712afd0c33f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "downloadAttachments": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "60c45e32-d8e0-4821-a3dd-39f8076c3d42",
+      "name": "Email Trigger (IMAP)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://e-rechnung-umwandler:8080/ubl",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "attachment_0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2dcf4b34-9e17-4db2-93d2-0a98ef823762",
+      "name": "E-Rechnung umwandeln"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "534edce7-8ed6-4d19-b62e-fc67fc721486",
+              "leftValue": "={{ ($json.netto + $json.steuer).toFixed(2) }}",
+              "rightValue": "={{ $json.betrag.toFixed(2) }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "18b994fe-6e10-4bcc-9544-6c65eda8316c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "cftbvHYlyPXUnm3J",
+          "mode": "list",
+          "cachedResultName": "Eingangsbuch",
+          "cachedResultUrl": "/projects/tLvaZYVj8uiOkpmj/datatables/cftbvHYlyPXUnm3J"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "rechnungsnummer",
+              "displayName": "rechnungsnummer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rechnungsdatum",
+              "displayName": "rechnungsdatum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "faellig_am",
+              "displayName": "faellig_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lieferant",
+              "displayName": "lieferant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "betrag",
+              "displayName": "betrag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "netto",
+              "displayName": "netto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "steuer",
+              "displayName": "steuer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "0ef7d6e3-2d09-4b06-9238-7b8aa7bc7756",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@roesterei-morgenrot.example",
+        "toEmail": "buchhaltung@roesterei-morgenrot.example",
+        "subject": "=Bitte prüfen: Rechnung {{ $json.rechnungsnummer }}",
+        "emailFormat": "text",
+        "text": "=Bei der Rechnung von {{ $json.lieferant }} passt die Summe nicht: {{ $json.netto }} + {{ $json.steuer }} ist nicht {{ $json.betrag }}.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "1f006a03-44a7-44f2-8275-29def5c160b5",
+      "name": "Send an Email",
+      "webhookId": "35813bc3-ec77-4b56-9853-37508520bf8d"
+    }
+  ],
+  "connections": {
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "E-Rechnung umwandeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-Rechnung umwandeln": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

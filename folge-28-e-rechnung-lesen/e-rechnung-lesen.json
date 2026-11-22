@@ -1,0 +1,175 @@
+{
+  "name": "E-Rechnung lesen",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "E-Rechnung hochladen",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Rechnung",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {
+          "path": "e-rechnung"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e473db85-71d5-422c-a96e-49914f084c34",
+      "name": "On form submission",
+      "webhookId": "626f10c4-b06e-45c8-9978-e8f83652b3ec"
+    },
+    {
+      "parameters": {
+        "operation": "xml",
+        "binaryPropertyName": "Rechnung",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fe3a686b-1abb-43a4-af68-af25e17408b8",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "options": {
+          "explicitRoot": false,
+          "ignoreAttrs": true
+        }
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a56686b7-d50f-4b76-9600-77e75c710ad5",
+      "name": "XML"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c466e983-e273-42f7-be3e-51330fdd128e",
+              "name": "rechnungsnummer",
+              "value": "={{ $json['cbc:ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "41df9f01-4dce-43d7-b4ce-4343aff38964",
+              "name": "rechnungsdatum",
+              "value": "={{ $json['cbc:IssueDate'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8564323f-db6c-4d66-af35-d7a353e202e8",
+              "name": "faellig_am",
+              "value": "={{ $json['cbc:DueDate'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f7151276-a421-4eef-bb5b-b2682bf00963",
+              "name": "lieferant",
+              "value": "={{ $json['cac:AccountingSupplierParty']['cac:Party']['cac:PartyLegalEntity']['cbc:RegistrationName'] }}",
+              "type": "string"
+            },
+            {
+              "id": "34471331-4b62-4366-9a14-66fbe307e750",
+              "name": "betrag",
+              "value": "={{ $json['cac:LegalMonetaryTotal']['cbc:PayableAmount'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "81867cca-76ab-4921-9005-7712afd0c33f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "E-Rechnung gelesen",
+        "completionMessage": "={{ $json.lieferant }}, Rechnung {{ $json.rechnungsnummer }} vom {{ $json.rechnungsdatum }}: {{ $json.betrag }} Euro, fällig am {{ $json.faellig_am }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "74eacce2-2ee5-4655-8684-6035a2ae43f8",
+      "name": "Form",
+      "webhookId": "fc747757-5bcb-44b9-b7aa-7823dfdf4e10"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}
