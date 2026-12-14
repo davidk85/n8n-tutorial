@@ -1,0 +1,217 @@
+{
+  "name": "Belege auslesen",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Beleg hochladen",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Beleg",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {
+          "path": "beleg"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "38fe2f55-d384-46aa-b942-60c097cbb7f1",
+      "name": "On form submission",
+      "webhookId": "5a36ed92-4afc-4609-8a38-52391f3997fc"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Lies den Beleg im Bild aus und speichere ihn mit dem Werkzeug. Antworte danach in einem Satz, was du gespeichert hast.",
+        "options": {
+          "systemMessage": "Du bist eine Buchhaltungshilfe. Datum im Format JJJJ-MM-TT. brutto ist der Gesamtbetrag in Euro, mwst der Steuerbetrag in Euro (nicht der Satz). kategorie ist eine von: Büro, Reise, Bewirtung, Wareneinkauf, Sonstiges.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bc9f40d0-573d-4109-adb2-f3f9e9de3d6b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen4:35b-a3b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        232,
+        232
+      ],
+      "id": "3817277b-3aee-4613-957b-480b0380457c",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "jaUfHSvFBVCFDbST",
+          "mode": "list",
+          "cachedResultName": "Belege",
+          "cachedResultUrl": "/projects/tLvaZYVj8uiOkpmj/datatables/jaUfHSvFBVCFDbST"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "haendler": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('haendler', ``, 'string') }}",
+            "datum": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('datum', ``, 'string') }}",
+            "brutto": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('brutto', ``, 'number') }}",
+            "mwst": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mwst', ``, 'number') }}",
+            "kategorie": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('kategorie', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "haendler",
+              "displayName": "haendler",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "datum",
+              "displayName": "datum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "brutto",
+              "displayName": "brutto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mwst",
+              "displayName": "mwst",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "kategorie",
+              "displayName": "kategorie",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        360,
+        232
+      ],
+      "id": "2e109b7b-7215-4a1b-8699-e720d49e561c",
+      "name": "Beleg speichern"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Beleg gespeichert",
+        "completionMessage": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        576,
+        0
+      ],
+      "id": "29c2f275-ca66-4fdb-8986-760afb9f1dfc",
+      "name": "Form",
+      "webhookId": "c5758b1a-e34b-4fb0-bac2-9d482668ccf7"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beleg speichern": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

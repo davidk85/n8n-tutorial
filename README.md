@@ -38,6 +38,13 @@ Beispieldateien und alle Befehle aus den Videos zum Kopieren. Jede Folge hat ein
 | 28 | [E-Rechnungen lesen mit n8n](folge-28-e-rechnung-lesen/) | Einsteiger |
 | 29 | [E-Rechnungen automatisch empfangen](folge-29-e-rechnung-empfangen/) | Fortgeschritten |
 | 30 | [E-Rechnung schreiben und prüfen](folge-30-e-rechnung-schreiben/) | Fortgeschritten |
+| 31 | [n8n Agents - dein erster Agent](folge-31-agents/) | Einsteiger |
+| 32 | [n8n Agents mit Workflows und Skills](folge-32-agents-faehigkeiten/) | Fortgeschritten |
+| 33 | [Dein n8n Agent als API](folge-33-agent-api/) | Fortgeschritten |
+| 34 | [n8n 3 ist da](folge-34-3-update/) | Fortgeschritten |
+| 35 | [Diese Nodes fallen in n8n 3 weg](folge-35-3-alte-nodes/) | Fortgeschritten |
+| 36 | [Qwen 4 lokal: Was du wirklich brauchst](folge-36-qwen4-lokal/) | Einsteiger |
+| 37 | [Belege per Foto auslesen mit Qwen 4](folge-37-qwen4-belege/) | Fortgeschritten |
 
 ## n8n starten
 
@@ -48,7 +55,7 @@ docker compose up -d
 ```
 
 Danach http://localhost:5678 öffnen und beim ersten Start ein Konto anlegen. Die Folgen 0 bis 23 sind mit
-n8n 2.44.7 aufgenommen, neuere mit n8n 2.45.5. Eine andere Version stellst du in `docker-compose.yml` ein,
+n8n 2.44.7 aufgenommen, neuere mit n8n 2.49.9. Eine andere Version stellst du in `docker-compose.yml` ein,
 wie ein Update sicher klappt, zeigt Folge 23.
 
 Das startet n8n, Qdrant (Vektordatenbank ab Folge 6) und Mailpit (Test-Postfach ab Folge 11, http://localhost:8025). Nur n8n: `docker compose up -d n8n`.

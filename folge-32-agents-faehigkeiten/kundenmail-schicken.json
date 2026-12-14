@@ -1,0 +1,65 @@
+{
+  "name": "Kundenmail schicken",
+  "nodes": [
+    {
+      "id": "e60c7182-9655-40a0-96b8-fc858ea83db0",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "betreff"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5a87afe5-9fe8-49c0-b7c0-d9301f97e4f1",
+      "name": "Send an Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "bestellung@roesterei-morgenrot.example",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.betreff }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {}
+      },
+      "webhookId": "3cf57c1c-0cde-4a22-a80d-a2e814a61aff"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "name": "Tagesbericht Bestellungen",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1",
+      "name": "Jeden Morgen",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "brutto",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a5",
+      "name": "Nach Betrag sortieren",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet summe = 0;\nfor (const item of items) {\n  summe += item.json.brutto;\n}\nreturn [{ json: { bestellungen: items.length, summe: Math.round(summe * 100) / 100 } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "ef4c63bd-502e-4217-93f7-f134bdd21389",
+      "name": "Summe"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Bestellungen von gestern (Beispieldaten)\nreturn [\n  { json: { nr: 1001, kunde: 'Anna', netto: 42 } },\n  { json: { nr: 1002, kunde: 'Ben', netto: 120 } },\n  { json: { nr: 1001, kunde: 'Anna', netto: 42 } },\n  { json: { nr: 1003, kunde: 'Clara', netto: 75 } },\n  { json: { nr: 1004, kunde: 'David', netto: 18 } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "95672225-2f85-4a0b-83db-0dbd1583076e",
+      "name": "Bestellungen"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const item = $json;\nitem.brutto = Math.round(item.netto * 119) / 100;\nreturn item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "eff851e7-b7eb-469e-bb9d-f53569c22af4",
+      "name": "Brutto berechnen"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ce9f1f74-954c-49b8-b5ac-47cb3eda713b",
+      "name": "Doppelte entfernen"
+    }
+  ],
+  "connections": {
+    "Jeden Morgen": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nach Betrag sortieren": {
+      "main": [
+        [
+          {
+            "node": "Summe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Doppelte entfernen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brutto berechnen": {
+      "main": [
+        [
+          {
+            "node": "Nach Betrag sortieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Doppelte entfernen": {
+      "main": [
+        [
+          {
+            "node": "Brutto berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

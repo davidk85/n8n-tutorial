@@ -1,0 +1,451 @@
+{
+  "name": "E-Rechnung schreiben",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Rechnung schreiben",
+        "formDescription": "Kaffeerösterei Morgenrot: Rechnung an eine Firma als XRechnung",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Firma",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Straße",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "PLZ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Ort",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-Mail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Käuferreferenz",
+              "placeholder": "z. B. Bestellnummer"
+            },
+            {
+              "fieldLabel": "Artikel",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Menge (kg)",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Preis je kg (netto)",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "rechnung"
+        }
+      },
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2127e77b-4ec5-408f-97ef-0b16509d9089",
+      "id": "9d3681b8-2d6a-478a-8999-36ad1991e126"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a049992-398e-46b4-be68-a35222925319",
+              "name": "rechnungsnummer",
+              "value": "=RE-{{ $now.toFormat('yyyyMMdd-HHmmss') }}",
+              "type": "string"
+            },
+            {
+              "id": "d74cca75-a0ce-4146-b65f-1a946144d5ec",
+              "name": "datum",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "2f54297f-8f8e-46f1-aca2-1ee4d3d6e1fc",
+              "name": "faellig_am",
+              "value": "={{ $now.plus({ days: 14 }).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "5af81222-cf63-45c6-b294-d69343f5d586",
+              "name": "kunde",
+              "value": "={{ $json.Firma }}",
+              "type": "string"
+            },
+            {
+              "id": "7fbc2b2c-c3e9-4c6c-b281-e8cf4d0979f5",
+              "name": "strasse",
+              "value": "={{ $json['Straße'] }}",
+              "type": "string"
+            },
+            {
+              "id": "3c344ca8-59cc-4db7-9475-23db9a7f296e",
+              "name": "plz",
+              "value": "={{ $json.PLZ }}",
+              "type": "string"
+            },
+            {
+              "id": "df3e79b2-14dc-45ef-8647-8be2ab6d0a4c",
+              "name": "ort",
+              "value": "={{ $json.Ort }}",
+              "type": "string"
+            },
+            {
+              "id": "0a620cd8-ad19-42ff-82a3-a7e48c9a5db6",
+              "name": "email",
+              "value": "={{ $json['E-Mail'] }}",
+              "type": "string"
+            },
+            {
+              "id": "837336a4-46c8-4fff-aefd-4d6ba097e2db",
+              "name": "kaeuferreferenz",
+              "value": "={{ $json['Käuferreferenz'] }}",
+              "type": "string"
+            },
+            {
+              "id": "fe7dd51b-bc47-4147-a7d1-c0e769b49ac9",
+              "name": "artikel",
+              "value": "={{ $json.Artikel }}",
+              "type": "string"
+            },
+            {
+              "id": "6785b5c1-ab9a-4d9e-81e0-136905f9c9f0",
+              "name": "menge",
+              "value": "={{ $json['Menge (kg)'] }}",
+              "type": "string"
+            },
+            {
+              "id": "dd22dcc9-d653-49f3-9839-268caf74879a",
+              "name": "einzelpreis",
+              "value": "={{ Number($json['Preis je kg (netto)']).toFixed(2) }}",
+              "type": "string"
+            },
+            {
+              "id": "be1063b8-2f29-4cc8-aae3-10480a92cb94",
+              "name": "netto",
+              "value": "={{ ($json['Menge (kg)'] * $json['Preis je kg (netto)']).toFixed(2) }}",
+              "type": "string"
+            },
+            {
+              "id": "61edf9bc-6430-49b5-91bb-49b57b5059ae",
+              "name": "steuer",
+              "value": "={{ (Math.round($json['Menge (kg)'] * $json['Preis je kg (netto)'] * 7) / 100).toFixed(2) }}",
+              "type": "string"
+            },
+            {
+              "id": "f2f5624c-b70e-4ffb-a0cc-a8ee5668dd58",
+              "name": "brutto",
+              "value": "={{ (Math.round($json['Menge (kg)'] * $json['Preis je kg (netto)'] * 107) / 100).toFixed(2) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rechnungsdaten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d8824065-2aca-46f3-8249-c49d5a110f58"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f861606-aab4-4ef3-9576-baaa3c609816",
+              "name": "xml",
+              "value": "=<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ubl:Invoice xmlns:ubl=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>{{ $json.rechnungsnummer }}</cbc:ID>\n  <cbc:IssueDate>{{ $json.datum }}</cbc:IssueDate>\n  <cbc:DueDate>{{ $json.faellig_am }}</cbc:DueDate>\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cbc:BuyerReference>{{ $json.kaeuferreferenz }}</cbc:BuyerReference>\n  <cac:AccountingSupplierParty>\n    <cac:Party>\n      <cbc:EndpointID schemeID=\"EM\">rechnung@roesterei-morgenrot.example</cbc:EndpointID>\n      <cac:PostalAddress>\n        <cbc:StreetName>Röstereiweg 3</cbc:StreetName>\n        <cbc:CityName>Lüneburg</cbc:CityName>\n        <cbc:PostalZone>21335</cbc:PostalZone>\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>\n        <cbc:CompanyID>DE999999999</cbc:CompanyID>\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n      </cac:PartyTaxScheme>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Kaffeerösterei Morgenrot</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n      <cac:Contact>\n        <cbc:Name>Buchhaltung</cbc:Name>\n        <cbc:Telephone>+49 4131 000000</cbc:Telephone>\n        <cbc:ElectronicMail>rechnung@roesterei-morgenrot.example</cbc:ElectronicMail>\n      </cac:Contact>\n    </cac:Party>\n  </cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty>\n    <cac:Party>\n      <cbc:EndpointID schemeID=\"EM\">{{ $json.email }}</cbc:EndpointID>\n      <cac:PostalAddress>\n        <cbc:StreetName>{{ $json.strasse }}</cbc:StreetName>\n        <cbc:CityName>{{ $json.ort }}</cbc:CityName>\n        <cbc:PostalZone>{{ $json.plz }}</cbc:PostalZone>\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>{{ $json.kunde }}</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingCustomerParty>\n  <cac:Delivery>\n    <cbc:ActualDeliveryDate>{{ $json.datum }}</cbc:ActualDeliveryDate>\n  </cac:Delivery>\n  <cac:PaymentMeans>\n    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n    <cac:PayeeFinancialAccount>\n      <cbc:ID>DE79000000001234567890</cbc:ID>\n      <cbc:Name>Kaffeerösterei Morgenrot</cbc:Name>\n    </cac:PayeeFinancialAccount>\n  </cac:PaymentMeans>\n  <cac:TaxTotal>\n    <cbc:TaxAmount currencyID=\"EUR\">{{ $json.steuer }}</cbc:TaxAmount>\n    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID=\"EUR\">{{ $json.netto }}</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID=\"EUR\">{{ $json.steuer }}</cbc:TaxAmount>\n      <cac:TaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>7</cbc:Percent>\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n      </cac:TaxCategory>\n    </cac:TaxSubtotal>\n  </cac:TaxTotal>\n  <cac:LegalMonetaryTotal>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">{{ $json.netto }}</cbc:LineExtensionAmount>\n    <cbc:TaxExclusiveAmount currencyID=\"EUR\">{{ $json.netto }}</cbc:TaxExclusiveAmount>\n    <cbc:TaxInclusiveAmount currencyID=\"EUR\">{{ $json.brutto }}</cbc:TaxInclusiveAmount>\n    <cbc:PayableAmount currencyID=\"EUR\">{{ $json.brutto }}</cbc:PayableAmount>\n  </cac:LegalMonetaryTotal>\n  <cac:InvoiceLine>\n    <cbc:ID>1</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"KGM\">{{ $json.menge }}</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">{{ $json.netto }}</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Name>{{ $json.artikel }}</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>7</cbc:Percent>\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">{{ $json.einzelpreis }}</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n</ubl:Invoice>\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "XRechnung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f4a29619-1722-42e1-8d92-8de0f611f312"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://e-rechnung-validator:8080",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/xml",
+        "body": "={{ $json.xml }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "05e85629-c74b-4105-9702-49bd0c7e9ccf",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "afd5cbf9-94d1-416c-9f0f-3af01cb7fbed",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "17e3ef31-c285-4817-a877-6a5356fc760b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Rechnung abgelehnt",
+        "completionMessage": "={{ $json.data.match(/\\[BR-[^\\]]+\\][^.]*/)[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "362117f1-b44c-42cf-ace9-ed87752724d1",
+      "name": "Form",
+      "webhookId": "1e28e2d2-1fad-46ca-900a-814c478a32e7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ee31a8fc-6ab0-4370-9432-756a3189448f",
+              "name": "xml",
+              "value": "={{ $('XRechnung').item.json.xml }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "886fd0f8-0a85-4567-9e88-d290aeb52b1c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "xml",
+        "options": {
+          "fileName": "rechnung.xml"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "c5b15d90-44fe-4567-af96-17938b7a0dda",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "fromEmail": "rechnung@roesterei-morgenrot.example",
+        "toEmail": "={{ $('Rechnungsdaten').item.json.email }}",
+        "subject": "Ihre Rechnung",
+        "emailFormat": "text",
+        "text": "Guten Tag, anbei unsere Rechnung als XRechnung. Viele Grüße, Kaffeerösterei Morgenrot",
+        "options": {
+          "fileAttachments": "data"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1568,
+        -96
+      ],
+      "id": "b88178da-0633-484d-b869-d6efd9eaef16",
+      "name": "Send an Email",
+      "webhookId": "42908ad0-a0e7-485e-bbe2-d784076e142b"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Rechnung verschickt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        -96
+      ],
+      "id": "b09ca060-713f-49ee-9c0f-4a31dfc932f1",
+      "name": "Form1",
+      "webhookId": "78a0ccfb-a9b7-4957-9f27-440c1feedbf0"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Rechnungsdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungsdaten": {
+      "main": [
+        [
+          {
+            "node": "XRechnung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XRechnung": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

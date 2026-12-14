@@ -1,0 +1,42 @@
+# Open WebUI als Chat-Oberfläche für Ollama (Folge 36: Qwen 4 lokal).
+# Start:  docker compose -f open-webui.yml up -d      danach http://localhost:3000
+# Ollama auf einem anderen Rechner im Netz:
+#         OLLAMA_BASE_URL=http://192.168.178.148:11434 docker compose -f open-webui.yml up -d
+# Stopp:  docker compose -f open-webui.yml down        (Chats bleiben im Volume open-webui)
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.0
+    ports:
+      - "127.0.0.1:3000:8080"           # nur auf diesem Rechner erreichbar
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # Ohne Anmeldung: nur so lassen, solange die Oberfläche allein auf deinem Rechner läuft.
+      WEBUI_AUTH: "False"
+      DEFAULT_LOCALE: de-DE
+      DEFAULT_MODELS: qwen4:35b-a3b       # vorausgewählt im Chat
+      # Kontext auf 8192 Tokens begrenzen, sonst reserviert Ollama Speicher für ein riesiges Kontextfenster.
+      DEFAULT_MODEL_PARAMS: '{"num_ctx": 8192}'
+      # Open WebUI 0.14 hängt sonst rund 30 eingebaute Werkzeuge (Notizen, Kalender …) an jede Anfrage,
+      # das sind über 7.000 Tokens und sprengt den Kontext lokaler Modelle.
+      DEFAULT_MODEL_METADATA: '{"capabilities": {"builtin_tools": false}}'
+      # Keine Nebenanfragen ans Modell (Titel, Tags, Folgefragen): Sie kämen ohne Kontextgrenze
+      # und würden ein großes Modell jedes Mal neu laden.
+      ENABLE_TITLE_GENERATION: "False"
+      ENABLE_TAGS_GENERATION: "False"
+      ENABLE_FOLLOW_UP_GENERATION: "False"
+      ENABLE_AUTOCOMPLETE_GENERATION: "False"
+      # Kein Download eines Embedding-Modells beim ersten Start: Dateien gehen direkt in den Chat.
+      RAG_EMBEDDING_ENGINE: ollama
+      RAG_EMBEDDING_MODEL: nomic-embed-text:latest
+      BYPASS_EMBEDDING_AND_RETRIEVAL: "True"
+      # Einstellungen immer aus dieser Datei, nicht aus dem Stand vom ersten Start.
+      ENABLE_PERSISTENT_CONFIG: "False"
+      ENABLE_VERSION_UPDATE_CHECK: "False"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - open-webui:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  open-webui:
