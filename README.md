@@ -45,6 +45,7 @@ Beispieldateien und alle Befehle aus den Videos zum Kopieren. Jede Folge hat ein
 | 35 | [Diese Nodes fallen in n8n 3 weg](folge-35-3-alte-nodes/) | Fortgeschritten |
 | 36 | [Qwen 4 lokal: Was du wirklich brauchst](folge-36-qwen4-lokal/) | Einsteiger |
 | 37 | [Belege per Foto auslesen mit Qwen 4](folge-37-qwen4-belege/) | Fortgeschritten |
+| 38 | [n8n Agents lokal mit Ollama](folge-38-agents-ollama/) | Einsteiger |
 
 ## n8n starten
 

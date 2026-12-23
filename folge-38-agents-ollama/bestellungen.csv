@@ -1,0 +1,6 @@
+kunde,email,sorte,kilo,status,bestellt_am
+Café Hafenblick,einkauf@cafe-hafenblick.example,Espresso Morgenrot,10,versendet,2026-12-14
+Bäckerei Sonnenkorn,info@sonnenkorn.example,Filterkaffee Hausmischung,6,in Röstung,2026-12-17
+Jonas Becker,jonas.becker@example.com,Kolumbien Supremo,2,offen,2026-12-19
+Hotel Elbblick,kueche@hotel-elbblick.example,Espresso Morgenrot,15,offen,2026-12-19
+Café Hafenblick,einkauf@cafe-hafenblick.example,Kolumbien Supremo,4,offen,2026-12-20

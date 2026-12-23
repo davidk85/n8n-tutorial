@@ -2,7 +2,7 @@
 
 Bild hochladen, Qwen 4 liest es lokal, n8n trägt es in die Tabelle ein
 
-▶ Video: folgt
+▶ Video: https://youtu.be/oW2EUu0UJp4
 
 > Wichtig: Das ist keine Rechtsberatung. Das Video gibt den Wissensstand von Dezember 2026 wieder, Gesetze und ihre Auslegung ändern sich. Für deinen konkreten Fall frag deine Datenschutzbeauftragte oder einen Anwalt.
 

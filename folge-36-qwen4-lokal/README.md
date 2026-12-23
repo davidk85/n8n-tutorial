@@ -2,7 +2,7 @@
 
 Offenes KI-Modell auf 16 GB Grafikspeicher, ehrlich getestet
 
-▶ Video: folgt
+▶ Video: https://youtu.be/YflDVvET4YE
 
 > Wichtig: Das ist keine Rechtsberatung. Das Video gibt den Wissensstand von Dezember 2026 wieder, Gesetze und ihre Auslegung ändern sich. Für deinen konkreten Fall frag deine Datenschutzbeauftragte oder einen Anwalt.
 
