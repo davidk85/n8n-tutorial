@@ -1,0 +1,126 @@
+{
+  "name": "E-Rechnungen in Paperless ablegen",
+  "nodes": [
+    {
+      "parameters": {
+        "downloadAttachments": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "07cddf41-810a-4b78-9fc9-d2fc9d8fda76",
+      "name": "Email Trigger (IMAP)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://e-rechnung-umwandler:8080/ablage",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "attachment_0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b63ca8a1-d8e5-43dd-a5ec-67e02f52453b",
+      "name": "PDF fürs Archiv",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://paperless:8000/api/documents/post_document/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "document",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "1ed355b5-3e45-481e-adc1-595a43da44a8",
+      "name": "In Paperless ablegen"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@roesterei-morgenrot.example",
+        "toEmail": "buchhaltung@roesterei-morgenrot.example",
+        "subject": "=Bitte prüfen: {{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "=Der Anhang der Mail von {{ $json.from }} ist keine E-Rechnung oder ließ sich nicht umwandeln.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        96
+      ],
+      "id": "891c3453-96bc-4c21-bed8-b04feab3d5f4",
+      "name": "Send an Email",
+      "webhookId": "2070857d-e913-42ae-a562-600d05a4c6eb"
+    }
+  ],
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "PDF fürs Archiv",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF fürs Archiv": {
+      "main": [
+        [
+          {
+            "node": "In Paperless ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

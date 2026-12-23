@@ -46,6 +46,7 @@ Beispieldateien und alle Befehle aus den Videos zum Kopieren. Jede Folge hat ein
 | 36 | [Qwen 4 lokal: Was du wirklich brauchst](folge-36-qwen4-lokal/) | Einsteiger |
 | 37 | [Belege per Foto auslesen mit Qwen 4](folge-37-qwen4-belege/) | Fortgeschritten |
 | 38 | [n8n Agents lokal mit Ollama](folge-38-agents-ollama/) | Einsteiger |
+| 39 | [E-Rechnungen in Paperless ablegen](folge-39-e-rechnung-paperless/) | Fortgeschritten |
 
 ## n8n starten
 
@@ -61,6 +62,7 @@ wie ein Update sicher klappt, zeigt Folge 23.
 
 Das startet n8n, Qdrant (Vektordatenbank ab Folge 6) und Mailpit (Test-Postfach ab Folge 11, http://localhost:8025). Nur n8n: `docker compose up -d n8n`.
 Für die E-Rechnung-Folgen (ab 29) kommen der KoSIT-Validator, der E-Rechnung-Umwandler und ein Test-Postfach mit IMAP dazu: `docker compose --profile e-rechnung up -d`.
+Ab Folge 39 gibt es Paperless-ngx als Dokumentenablage (http://localhost:8010): einmal `PAPERLESS_SECRET_KEY` mit einer langen zufälligen Zeichenfolge in die Datei `.env` schreiben, dann `docker compose --profile paperless up -d`.
 
 Stoppen mit `docker compose down`. Deine Workflows und Dokumente bleiben in den Docker-Volumes erhalten.
 

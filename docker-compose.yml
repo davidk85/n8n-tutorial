@@ -51,6 +51,7 @@ services:
 
   # Der Umwandler (Mustang, Open Source) macht aus ZUGFeRD-PDF und XRechnung immer UBL-XML.
   # In n8n: POST an http://e-rechnung-umwandler:8080/ubl, die Rechnung als Datei im Body.
+  # Ab Folge 39 auch /ablage: PDF fürs Archiv mit der Original-XML darin.
   e-rechnung-umwandler:
     build: e-rechnung-umwandler
     restart: unless-stopped
@@ -70,6 +71,36 @@ services:
       - "3143:3143"
     profiles: [e-rechnung]
 
+  # Dokumentenablage Paperless-ngx (ab Folge 39), nur mit: docker compose --profile paperless up -d
+  # Oberfläche: http://localhost:8010, beim ersten Start legst du dort dein Konto an. In n8n: http://paperless:8000
+  # Vorher einmal einen eigenen geheimen Schlüssel in die Datei .env neben dieser Datei schreiben, sonst startet
+  # Paperless nicht: PAPERLESS_SECRET_KEY=eine-lange-zufaellige-zeichenfolge
+  paperless-broker:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    profiles: [paperless]
+
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:${PAPERLESS_VERSION:-3.6.3}
+    container_name: paperless
+    restart: unless-stopped
+    depends_on: [paperless-broker]
+    ports:
+      - "127.0.0.1:8010:8000"
+    environment:
+      PAPERLESS_REDIS: redis://paperless-broker:6379
+      PAPERLESS_URL: http://localhost:8010
+      PAPERLESS_ALLOWED_HOSTS: localhost,paperless
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_OCR_LANGUAGE: deu
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:-}
+    volumes:
+      - paperless_data:/usr/src/paperless/data
+      - paperless_media:/usr/src/paperless/media
+    profiles: [paperless]
+
 volumes:
   n8n_data:
   qdrant_data:
+  paperless_data:
+  paperless_media:
